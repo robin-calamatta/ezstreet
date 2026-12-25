@@ -99,3 +99,40 @@ test('photos of deleted posts are queued for an admin to clear, and only an admi
   const img = `${ann}/${crypto.randomUUID()}.jpg`, { id } = await post(ann, 'event', { c: 0, img }); await rpc(ann, 'hub_delete_post', { p_id: id }); await fails(rpc(ann, 'hub_trash'), /Moderators/);
   assert.ok((await rpc(adm, 'hub_trash')).some(x => x[1] === img)); await rpc(adm, 'hub_trash_done', { p_paths: [img] }); assert.ok(!(await rpc(adm, 'hub_trash')).some(x => x[1] === img)); assert.equal(await rpc(ann, 'hub_is_admin'), false);
 });
+
+const pal = async (a, b) => { await rpc(a, 'hub_friend_ask', { p_id: b }); await rpc(b, 'hub_friend_answer', { p_id: a, p_yes: true }); };
+test('only accepted friends can message each other, and a decline is not revealed', async () => {
+  const [a, b, c] = await Promise.all(['fa', 'fb', 'fc'].map(n => mk(n + '@x.com')));
+  await rpc(a, 'hub_friend_ask', { p_id: b }); await fails(rpc(a, 'hub_dm', { p_id: b }), /only message friends/); await fails(rpc(a, 'hub_friend_answer', { p_id: b, p_yes: true }), /gone/);
+  assert.equal((await rpc(b, 'hub_me')).me.reqs, 1); await rpc(b, 'hub_friend_answer', { p_id: a, p_yes: false });
+  assert.equal((await rpc(a, 'hub_friend_ask', { p_id: b })).rel, 'asked'); assert.equal((await rpc(b, 'hub_me')).me.reqs, 0, 'a declined person cannot ask again');
+  assert.equal((await rpc(b, 'hub_friend_ask', { p_id: a })).rel, 'asked'); assert.equal((await rpc(a, 'hub_friend_ask', { p_id: b })).rel, 'friend', 'asking back accepts');
+  const { thread } = await rpc(a, 'hub_dm', { p_id: b }); await rpc(a, 'hub_send', { p_thread: thread, p_body: 'hello' });
+  const x = await rpc(b, 'hub_chat', { p_thread: thread }); assert.equal(x.dm, true); assert.equal(x.ms[0].x, 'hello'); await fails(rpc(c, 'hub_chat', { p_thread: thread }), /closed/); await fails(rpc(c, 'hub_send', { p_thread: thread, p_body: 'hi' }), /closed/);
+  assert.equal((await rpc(b, 'hub_chats'))[0].w, 'fa');
+});
+test('sharing sends a post to friends only, and free stays free', async () => {
+  const [a, b, c] = await Promise.all(['ga', 'gb', 'gc'].map(n => mk(n + '@x.com'))); await pal(a, b); const { id } = await post(a, 'event', { c: 0 }), f = await post(c, 'free', { cd: 'Good' });
+  await fails(rpc(a, 'hub_share', { p_id: id, p_to: [b, c], p_note: '' }), /only message friends/); assert.equal((await rpc(b, 'hub_chats')).length, 0, 'nothing is half sent');
+  await rpc(a, 'hub_share', { p_id: id, p_to: [b], p_note: 'come' }); const t = (await rpc(b, 'hub_chats'))[0]; assert.equal(t.un, 1); assert.equal((await rpc(b, 'hub_chat', { p_thread: t.id })).ms[0].sh.id, id);
+  assert.equal((await rpc(a, 'hub_share', { p_id: f.id, p_to: [b], p_note: 'only $20' })).blocked, true);
+  await rpc(a, 'hub_delete_post', { p_id: id }); assert.equal((await rpc(b, 'hub_chat', { p_thread: t.id })).ms[0].sh, null);
+});
+test('saves are private, and links open only what a person may see', async () => {
+  const [a, b] = await Promise.all(['ha', 'hb'].map(n => mk(n + '@x.com'))), { id } = await post(a, 'event', { c: 0 });
+  assert.equal((await rpc(null, 'hub_post', { p_id: id })).id, id); await fails(rpc(null, 'hub_save', { p_id: id }), /permission denied/); await rpc(b, 'hub_save', { p_id: id });
+  assert.equal((await rpc(b, 'hub_saved')).length, 1); assert.equal((await rpc(a, 'hub_saved')).length, 0); assert.equal((await board(b)).find(p => p.id === id).saved, true);
+  await rpc(b, 'hub_friend_remove', { p_id: a, p_block: true }); assert.equal(await rpc(b, 'hub_post', { p_id: id }), null); assert.equal((await rpc(b, 'hub_saved')).length, 0);
+  await fails(rpc(a, 'hub_friend_ask', { p_id: b }), /not available/); assert.equal(await rpc(a, 'hub_person', { p_id: b, p_code: null }), null); await rpc(b, 'hub_unblock', { p_id: a }); assert.equal((await rpc(b, 'hub_saved')).length, 1);
+});
+test('removing a friend deletes the chat, and reports about a person reach moderators with the messages', async () => {
+  const [a, b] = await Promise.all(['ia', 'ib'].map(n => mk(n + '@x.com'))); await pal(a, b); const { thread } = await rpc(a, 'hub_dm', { p_id: b }); await rpc(a, 'hub_send', { p_thread: thread, p_body: 'something awful' });
+  await rpc(b, 'hub_report_person', { p_id: a, p_reason: 'Harassment or threats', p_note: 'see chat' }); await fails(rpc(b, 'hub_report_person', { p_id: a, p_reason: 'Spam', p_note: 'again' }), /already/);
+  await rpc(b, 'hub_leave', { p_thread: thread, p_block: false }); await fails(rpc(a, 'hub_chat', { p_thread: thread }), /closed/); assert.equal((await rpc(a, 'hub_person', { p_id: b, p_code: null })).rel, 'none');
+  const r = (await rpc(adm, 'hub_admin')).persons.find(r => r.n === 'ia'); assert.match(JSON.stringify(r.ev), /something awful/); await fails(rpc(b, 'hub_admin'), /Moderators/); await fails(rpc(b, 'hub_admin_do', { p_act: 'p_ban', p_id: r.id, p_arg: '' }), /Moderators/);
+  await rpc(adm, 'hub_admin_do', { p_act: 'p_ban', p_id: r.id, p_arg: '' }); assert.equal((await rpc(a, 'hub_me')).me.banned, true); assert.ok(!(await rpc(adm, 'hub_admin')).persons.length);
+});
+test('an invite code finds one person and can be replaced', async () => {
+  const [a, b] = await Promise.all(['ja', 'jb'].map(n => mk(n + '@x.com'))), { code } = await rpc(a, 'hub_friends'); assert.equal((await rpc(b, 'hub_person', { p_id: null, p_code: code })).n, 'ja');
+  await rpc(a, 'hub_new_code'); assert.equal(await rpc(b, 'hub_person', { p_id: null, p_code: code }), null); await fails(rpc(null, 'hub_person', { p_id: null, p_code: code }), /permission denied/);
+});

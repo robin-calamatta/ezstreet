@@ -10,6 +10,7 @@ export async function openDb(dir) {
       create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid',true),'')::uuid $$;`);
     await db.exec(readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8'));
   }
+  if (!(await db.query("select 1 from pg_tables where schemaname='hub' and tablename='friends'")).rows.length) await db.exec(readFileSync(new URL('../supabase/social.sql', import.meta.url), 'utf8'));
   // Runs one function as the browser would: as "anon" or "authenticated", never as the owner.
   const rpc = (uid, name, args = {}) => {
     if (!/^hub_[a-z_]+$/.test(name)) throw new Error('Unknown function');

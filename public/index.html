@@ -6,6 +6,10 @@
 <title>EZStreet</title>
 <meta name="description" content="Alerts, events, games, free stuff, odd jobs and more from people near you.">
 <meta name="theme-color" content="#0f5570">
+<meta property="og:title" content="EZStreet">
+<meta property="og:description" content="Events, free stuff, jobs, rentals and alerts from people near you.">
+<meta property="og:image" content="https://ezstreetapp.netlify.app/icon-512.png">
+<meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -23,6 +27,7 @@
 <path class="plow" fill="#fff" d="M486 266q-4-50 26-66 0 22 20 16 22-6 26 20 30-4 40 30z"/><g id="flakes" fill="#fff"></g></svg></header>
 <nav aria-label="Main"><a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3zM9 21v-7h6v7"/></svg>Home</a><a href="#jobs"><svg viewBox="0 0 24 24"><path d="M3 8h18v12H3zM8 8V4h8v4M3 13h18"/></svg>Odd jobs</a><a href="#post" class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Post</a><a href="#chats"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H10l-5 4v-4H4z"/></svg><span>Chats</span><i id="dot" hidden></i></a><a href="#mine"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>Mine</a></nav>
 <main class="wrap" id="app" tabindex="-1"><div class="skel"></div><div class="skel"></div></main>
+<dialog id="sheet" aria-label="Share"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>

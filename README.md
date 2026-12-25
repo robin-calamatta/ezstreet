@@ -10,7 +10,7 @@ A free local hub for any city: alerts, events, games, volunteers, free stuff, le
 
 - Website: https://ezstreetapp.netlify.app
 - Android app: https://ezstreetapp.netlify.app/ezstreet.apk
-- Database: Supabase project hhabexhivaeipxtmmbpb (us-east-1). `schema.sql`, `storage.sql` and the daily cleanup have been run. Do not run them again.
+- Database: Supabase project hhabexhivaeipxtmmbpb (us-east-1). `schema.sql`, `social.sql`, `storage.sql` and the daily cleanup have been run. Do not run them again.
 
 **To deploy a change:** push to `main`. Netlify publishes `public/` within about a minute. If anything in `android/` changed, GitHub Actions also rebuilds the Android app and commits it to `public/ezstreet.apk`.
 
@@ -35,7 +35,7 @@ Never put this practice server on the internet.
 
 1. Create a project at supabase.com. Pick a Canadian region if you are starting in Barrie.
 2. Open **SQL Editor**, paste in all of `supabase/schema.sql`, and run it once.
-3. Do the same with `supabase/storage.sql`.
+3. Do the same with `supabase/social.sql` (friends, private chat, saving, sharing), then `supabase/storage.sql`.
 4. Clean up old posts every day. Turn on **pg_cron** under Database > Extensions, then run:
 
        select cron.schedule('hub-tidy', '15 8 * * *', 'select hub.tidy()');
@@ -99,5 +99,8 @@ Open **Mine > Open admin**. Settings has switches for each section, for videos, 
 - A post is hidden after enough separate reports, or after two "Asked for money" reports on a free item. The owner can appeal.
 - Banned emails are stored as a scrambled code. Gmail dots and plus signs are ignored, so the simple tricks do not work. Somebody can still sign up with a completely different email.
 - Birth dates are typed in, not verified with ID.
+- Friends: people send a request from a name on a post, a chat or an invite link, and only accepted friends can start a private chat. Declining is not revealed. Removing a friend deletes the chat. Friend messages are deleted after a year.
+- Reporting a person sends moderators their last 20 messages together. Admin > People shows them.
+- Links to posts open for anyone, signed in or not.
 - New chat messages show up within about 4 seconds in an open chat. There are no phone notifications yet.
 - Areas come from open data and general knowledge, and may miss some. Anyone can type their own. Edit `public/areas.js` to fix a list.
