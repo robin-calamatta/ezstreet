@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'ca.ezstreet.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'ca.ezstreet.app'
+        minSdk 23
+        targetSdk 36
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
+        versionName "1.0.${versionCode}"
+        manifestPlaceholders = [host: ezHost]
+        resValue 'string', 'asset_statements', "\"[{ \\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": { \\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://${ezHost}\\\" } }]\""
+    }
+    // Test signing key, for installing directly on a phone. Make a new, secret one before publishing on Google Play.
+    signingConfigs { test { storeFile file('test-key.jks'); storePassword 'ezstreet-test'; keyAlias 'ezstreet'; keyPassword 'ezstreet-test' } }
+    buildFeatures { resValues true }
+    buildTypes { release { signingConfig signingConfigs.test; minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt') } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }

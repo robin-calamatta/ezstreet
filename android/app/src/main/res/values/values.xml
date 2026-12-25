@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EZStreet</string>
+    <color name="brand">#0f5570</color>
+    <color name="nav">#ffffff</color>
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/brand</item></style>
+</resources>
