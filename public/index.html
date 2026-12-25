@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EZStreet</title>
+<meta name="description" content="Alerts, events, games, free stuff, odd jobs and more from people near you.">
+<meta name="theme-color" content="#0f5570">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="offline" id="offline" hidden>You are offline. New posts and messages will load when you are back.</div>
+<header class="hero slim" id="hero"><div class="wrap"><div class="row sp"><a class="brand" href="#home" style="color:#fff;text-decoration:none">EZStreet</a><a class="where" href="#place" id="where" role="button"><span id="wn">Choose a city</span></a></div><h1 id="headline"></h1></div>
+<svg viewBox="0 0 800 290" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A work truck on a street of houses">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0f5570"/><stop offset="1" stop-color="#7fb9cc"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h800v290H0z"/><path class="h1" d="M0 170q130-60 270-22t260-14 270 10v146H0z"/><path class="h2" d="M0 200q200-40 400-12t400-10v112H0z"/>
+<g id="houses"></g>
+<path class="gr" d="M0 226q220-14 420-4t380-6v74H0z"/><path fill="#56788a" d="M0 252h800v38H0z"/><path class="plow" fill="#fff" d="M470 254q60-22 150-14t180-10v60H440q0-26 30-36z"/>
+<g><path fill="#0b3444" opacity=".35" d="M208 268h270v9H208z"/><path fill="#d9601a" d="M216 176h146v72H216z"/><path fill="#ff7f2a" d="M208 168h156v18H208z"/><path fill="#ff7f2a" d="M370 160h54l24 40v48h-78z"/><path fill="#d9601a" d="M370 222h78v26h-78z"/><path fill="#c9ecf6" d="M382 170h36l17 30h-53z"/><path fill="#fff" d="M382 170h12l-6 30h-6z"/><path fill="#233a45" d="M212 246h240v10H212zM452 232h22v7h-22z"/><path fill="#ffd34d" d="M386 151h22v9h-22zM438 208h10v10h-10z"/><path class="plow" fill="#f4f8f9" d="M474 200q24 28 14 66h-14q8-34-8-62z"/><g fill="#16262e"><circle cx="252" cy="256" r="18"/><circle cx="296" cy="256" r="18"/><circle cx="408" cy="256" r="18"/></g><g fill="#a9bcc4"><circle cx="252" cy="256" r="7"/><circle cx="296" cy="256" r="7"/><circle cx="408" cy="256" r="7"/></g></g>
+<path class="plow" fill="#fff" d="M486 266q-4-50 26-66 0 22 20 16 22-6 26 20 30-4 40 30z"/><g id="flakes" fill="#fff"></g></svg></header>
+<nav aria-label="Main"><a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3zM9 21v-7h6v7"/></svg>Home</a><a href="#jobs"><svg viewBox="0 0 24 24"><path d="M3 8h18v12H3zM8 8V4h8v4M3 13h18"/></svg>Odd jobs</a><a href="#post" class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Post</a><a href="#chats"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H10l-5 4v-4H4z"/></svg><span>Chats</span><i id="dot" hidden></i></a><a href="#mine"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>Mine</a></nav>
+<main class="wrap" id="app" tabindex="-1"><div class="skel"></div><div class="skel"></div></main>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="areas.js"></script>
+<script src="legal.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
