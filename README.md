@@ -6,6 +6,18 @@ A free local hub for any city: alerts, events, games, volunteers, free stuff, le
 - `supabase/` is the database. Every rule (pay is required, free means free, bans, trust, ages) is enforced here, so nobody can get around one from a browser.
 - `dev/` and `tests/` run the same thing on your own computer.
 
+## Live now
+
+- Website: https://ezstreetapp.netlify.app
+- Android app: https://ezstreetapp.netlify.app/ezstreet.apk
+- Database: Supabase project hhabexhivaeipxtmmbpb (us-east-1). `schema.sql`, `storage.sql` and the daily cleanup have been run. Do not run them again.
+
+**To deploy a change:** push to `main`. Netlify publishes `public/` within about a minute. If anything in `android/` changed, GitHub Actions also rebuilds the Android app and commits it to `public/ezstreet.apk`.
+
+**Still to do:** connect an email sender (step 2 below). Until then only members of the Supabase team can sign in, using the link in the email.
+
+**Android:** the app opens the website full screen, so website changes need no reinstall. The key in `android/app/test-key.jks` is for testing only. Before publishing on Google Play, make a new secret key, keep it out of the repo, and add the new fingerprint (and the one Play gives you) to `public/.well-known/assetlinks.json`. If the address changes, update `ezHost` in `android/gradle.properties` and the Site URL in Supabase.
+
 ## Try it on your computer
 
 Needs Node 20 or newer.
@@ -17,7 +29,7 @@ Open http://localhost:5173. Sign in with any made-up email and the code **2468**
 
 Never put this practice server on the internet.
 
-## Put it online
+## Put it online from scratch
 
 ### 1. Database (Supabase)
 
